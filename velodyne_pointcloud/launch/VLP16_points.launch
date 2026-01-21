@@ -24,7 +24,7 @@
   <arg name="laserscan_resolution" default="0.007" />
   <arg name="organize_cloud" default="false" />
 
-  <!-- start nodelet manager and driver nodelets -->
+  <!-- 1. 启动 Nodelet 管理器 -->
   <include file="$(find velodyne_driver)/launch/nodelet_manager.launch">
     <arg name="device_ip" value="$(arg device_ip)"/>
     <arg name="frame_id" value="$(arg frame_id)"/>
@@ -42,7 +42,8 @@
     <arg name="timestamp_first_packet" value="$(arg timestamp_first_packet)"/>
   </include>
 
-  <!-- start transform nodelet -->
+  <!-- 2. 启动 3D 点云生成节点 (TransformNodelet) -->
+  <!-- 核心组件：生成 /velodyne_points -->
   <include file="$(find velodyne_pointcloud)/launch/transform_nodelet.launch">
     <arg name="model" value="VLP16"/>
     <arg name="calibration" value="$(arg calibration)"/>
@@ -54,11 +55,19 @@
     <arg name="organize_cloud" value="$(arg organize_cloud)"/>
   </include>
 
-  <!-- start laserscan nodelet -->
+  <!-- 
+    ====================================================================
+    [系统优化 - 已禁用] 
+    官方自带的 2D 转换已移除。
+    原因：节省 CPU，并防止发布低质量的 /scan 话题干扰系统。
+    ====================================================================
+  -->
+  <!--
   <include file="$(find velodyne_pointcloud)/launch/laserscan_nodelet.launch">
     <arg name="manager" value="$(arg manager)" />
     <arg name="ring" value="$(arg laserscan_ring)"/>
     <arg name="resolution" value="$(arg laserscan_resolution)"/>
   </include>
+  -->
 
 </launch>
